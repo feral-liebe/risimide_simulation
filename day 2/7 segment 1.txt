@@ -1,0 +1,26 @@
+// IOT Board Example - 7 Segment Demo
+#include <stdio.h>
+#include "halo.h"
+
+int fw_main(void)
+{
+    int num = 50;
+
+    // Enable 7-segment display
+    WRITE_REGISTER(0x40000000, 0xFF);
+    WRITE_REGISTER(0x40000008, 0x00);
+
+    while (1)
+    {
+        int digit0 = num / 10;
+        int digit1 = num % 10;
+
+        // Display the number
+        WRITE_REGISTER(0x40000008, (digit1 << 4) | digit0);
+
+        // Visible delay
+        delay_us(500000);
+    }
+
+    return 0;
+}
