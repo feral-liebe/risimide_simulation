@@ -1,0 +1,55 @@
+// IOT Board Example - 7 Segment Even Number Demo
+#include <stdio.h>
+#include "halo.h"
+
+int is_even(int n)
+{
+    return (n % 2 == 0);
+}
+
+int fw_main(void)
+{
+    int num;
+
+    // Enable 7-segment display
+    WRITE_REGISTER(0x40000000, 0xFF);
+    WRITE_REGISTER(0x40000008, 0x00);
+
+    // Ascending: Even numbers from 0 to 99
+    for (num = 0; num <= 99; num++)
+    {
+        if (is_even(num))
+        {
+            int digit0 = num / 10;
+            int digit1 = num % 10;
+
+            WRITE_REGISTER(0x40000008,
+                           (digit1 << 4) | digit0);
+
+            delay_us(500);
+        }
+    }
+
+    // Descending: Even numbers from 99 to 0
+    for (num = 99; num >= 0; num--)
+    {
+        if (is_even(num))
+        {
+            int digit0 = num / 10;
+            int digit1 = num % 10;
+
+            WRITE_REGISTER(0x40000008,
+                           (digit1 << 4) | digit0);
+
+            delay_us(500);
+        }
+    }
+
+    while (1)
+    {
+        // Keep program running
+    }
+
+    return 0;
+}
+
