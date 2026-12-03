@@ -1,0 +1,80 @@
+/**
+  * SERVO ROTATION CONTROL - main.c
+  * System Clock: 40 MHz
+  * PWM Frequency: 50 Hz
+  * Rotation: 0 to 180 degrees in 5 degree steps
+  */
+ 
+ #include "halo.h"
+ 
+ #define SYS_CLOCK_HZ 40000000UL
+ 
+ /* PWM Channel 1 Registers */
+ #define PWM_CH1_PERIOD 0x10400008
+ #define PWM_CH1_ON_OFF 0x1040000C
+ #define PWM_CH1_CTRL 0x10400000
+ 
+ #define PWM_GLOBAL_CTRL 0x10400080
+ 
+ /* Servo Configuration */
+ #define SERVO_PERIOD 800000UL // 20 ms @ 40 MHz
+ 
+ #define US_TO_CYCLES(us) \
+     ((unsigned int)(((unsigned long)(us) * SYS_CLOCK_HZ) / 1000000UL))
+ 
+ /*
+  * Servo pulse width:
+  * 0 degrees = 1000 us
+  * 90 degrees = 1500 us
+  * 180 degrees = 2000 us
+  */
+ static unsigned int angle_to_cycles(unsigned int angle)
+ {
+     unsigned int pulse_us;
+ 
+     if (angle > 180)
+         angle = 180;
+ 
+     pulse_us = 1000 + (angle * 1000) / 180;
+ 
+     return US_TO_CYCLES(pulse_us);
+ }
+ 
+ /* Initialize PWM for servo motor */
+ static void pwm_init(void)
+ {
+     WRITE_REGISTER(PWM_GLOBAL_CTRL, 0x01);
+ 
+     WRITE_REGISTER(PWM_CH1_PERIOD, SERVO_PERIOD);
+ 
+     WRITE_REGISTER(PWM_CH1_ON_OFF, angle_to_cycles(0));
+ 
+     WRITE_REGISTER(PWM_CH1_CTRL, 0x02);
+ }
+ 
+ /* Set servo motor angle */
+ static void servo_set_angle(unsigned int angle)
+ {
+     if (angle > 180)
+         angle = 180;
+ 
+     WRITE_REGISTER(PWM_CH1_ON_OFF, angle_to_cycles(angle));
+ }
+ 
+ /* Main Application */
+ int fw_main(void)
+ {
+     pwm_init();
+ 
+     delay_us(100);
+ 
+     WRITE_REGISTER(PWM_CH1_ON_OFF, 80000);//90 Degree
+     WRITE_REGISTER(PWM_CH1_CTRL, 0x02);
+ 
+     while (1)
+     {
+         delay_us(100);
+     }
+ 
+     return 0;
+ }
