@@ -1,0 +1,85 @@
+#include "halo.h"
+#include <stdio.h>
+#include <math.h>
+
+#define PI 3.141592653589793
+#define RAD_TO_DEG(rad) ((rad) * 180.0 / PI)
+
+#define L1 10.0
+#define L2 10.0
+
+/* Select Shape */
+#define SHAPE 8
+/* SHAPE = 5 for Pentagon */
+/* SHAPE = 8 for Octagon */
+    delay_us(100);
+}
+
+/* PWM Initialization */
+void initialize_pwm(void)
+{
+    WRITE_REGISTER(0x40004000, 800000);
+    WRITE_REGISTER(0x40004040, 800000);
+
+    WRITE_REGISTER(0x40004008, 0x01);
+    WRITE_REGISTER(0x40004048, 0x01);
+}
+
+/* Straight Line Movement */
+void move_line(float xs, float ys,
+               float xe, float ye, int steps)
+{
+    for (int i = 0; i <= steps; i++)
+    {
+        float t = (float)i / steps;
+
+        float x = xs + t * (xe - xs);
+        float y = ys + t * (ye - ys);
+
+        move_to(x, y);
+    }
+}
+
+/* Draw Polygon */
+void draw_polygon(int sides)
+{
+    float xc = 0.0;
+    float yc = 12.0;
+    float radius = 3.0;
+
+    int steps = 20;
+
+    float x[9];
+    float y[9];
+
+    /* Calculate vertices */
+    for (int i = 0; i < sides; i++)
+    {
+        float angle = (2.0 * PI * i) / sides;
+
+        x[i] = xc + radius * cos(angle);
+        y[i] = yc + radius * sin(angle);
+    }
+
+    /* Close polygon */
+    x[sides] = x[0];
+    y[sides] = y[0];
+
+    /* Draw sides */
+    for (int i = 0; i < sides; i++)
+    {
+        move_line(x[i], y[i],
+                  x[i+1], y[i+1], steps);
+    }
+}
+
+/* Main */
+void fw_main(void)
+{
+    initialize_pwm();
+
+    while (1)
+    {
+        draw_polygon(SHAPE);
+    }
+}
