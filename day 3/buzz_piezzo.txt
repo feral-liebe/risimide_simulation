@@ -1,0 +1,125 @@
+#include "halo.h"
+ 
+ /* PWM Registers */
+ #define PWM_CH8_PERIOD 0x10400078
+ #define PWM_CH8_ON_OFF 0x1040007C
+ #define PWM_CH8_CTRL 0x10400070
+ #define PWM_GLOBAL_CTRL 0x10400080
+ 
+ /* RGB LED */
+ #define R_ON() WRITE_REGISTER(0x10180400, 1)
+ #define G_OFF() WRITE_REGISTER(0x10180100, 0)
+ 
+ /* Mario tune ARR values @ 40 MHz timer clock */
+ #define ARR_E6 30325
+ #define ARR_G6 25509
+ #define ARR_A6 22726
+ #define ARR_AS6 21445
+ #define ARR_B6 20243
+ #define ARR_C7 19118
+ #define ARR_D7 17029
+ #define ARR_E7 15167
+ #define ARR_F7 14316
+ #define ARR_G7 12755
+ #define ARR_A7 11362
+ #define ARR_REST 0
+ 
+ static void pwm_init(void)
+ {
+     WRITE_REGISTER(PWM_GLOBAL_CTRL, 0x01);
+ 
+     WRITE_REGISTER(PWM_CH8_PERIOD, ARR_REST);
+     WRITE_REGISTER(PWM_CH8_ON_OFF, ARR_REST);
+     WRITE_REGISTER(PWM_CH8_CTRL, 0x02);
+ }
+ 
+ static void gpio_init(void)
+ {
+     /* Configure RGB and RYG LEDs */
+     WRITE_REGISTER(0x100C0000, 0x07);
+     WRITE_REGISTER(0x101C0000, 0x01C0);
+ }
+ 
+ static void set_tune(unsigned int arr)
+ {
+     WRITE_REGISTER(PWM_CH8_PERIOD, arr);
+     WRITE_REGISTER(PWM_CH8_ON_OFF, arr / 2);
+ }
+ 
+ int fw_main(void)
+ {
+     /* Initialization */
+     pwm_init();
+     gpio_init();
+     G_OFF();
+     R_ON();
+ 
+     delay_us(100);
+ 
+     while (1)
+     {
+         /* Phrase 1 */
+         set_tune(ARR_E7); delay_us(100);
+         set_tune(ARR_E7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_E7); delay_us(100);
+ 
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_C7); delay_us(100);
+         set_tune(ARR_E7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+ 
+         set_tune(ARR_G7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+ 
+         set_tune(ARR_G6); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+ 
+         /* Phrase 2 */
+         set_tune(ARR_C7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_G6); delay_us(100);
+ 
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_E6); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+ 
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_A6); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_B6); delay_us(100);
+ 
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_AS6); delay_us(100);
+         set_tune(ARR_A6); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+ 
+         /* Phrase 3 */
+         set_tune(ARR_G6); delay_us(100);
+         set_tune(ARR_E7); delay_us(100);
+         set_tune(ARR_G7); delay_us(100);
+ 
+         set_tune(ARR_A7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_F7); delay_us(100);
+         set_tune(ARR_G7); delay_us(100);
+ 
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_E7); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_C7); delay_us(100);
+ 
+         set_tune(ARR_D7); delay_us(100);
+         set_tune(ARR_B6); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+         set_tune(ARR_REST); delay_us(100);
+     }
+ 
+     return 0;
+ }
