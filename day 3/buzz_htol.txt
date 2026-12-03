@@ -45,7 +45,7 @@
 
      delay_us(100);
 
-            for (i = 0; i < 40000; i=i-250) {
+            for (i = 40000; i > 0; i=i-250) {
         set_tune(i); delay_us(50);
         
     }
